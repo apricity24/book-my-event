@@ -90,6 +90,12 @@ export function createEventRepository(db: Database.Database) {
          updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
      WHERE id = @id`,
   );
+  const reserve = db.prepare(
+    'UPDATE events SET seats_available = seats_available - @n WHERE id = @id AND seats_available >= @n',
+  );
+  const release = db.prepare(
+    'UPDATE events SET seats_available = seats_available + @n WHERE id = @id',
+  );
   const remove = db.prepare('DELETE FROM events WHERE id = ?');
   const bookingCount = db.prepare('SELECT COUNT(*) AS n FROM bookings WHERE event_id = ?');
 
@@ -123,6 +129,15 @@ export function createEventRepository(db: Database.Database) {
     addSeats(id: number, seats: number): EventRecord | undefined {
       addSeats.run({ id, seats });
       return this.findById(id);
+    },
+
+    /** Atomically takes seats; returns false when fewer than `count` remain. */
+    reserveSeats(id: number, count: number): boolean {
+      return reserve.run({ id, n: count }).changes === 1;
+    },
+
+    releaseSeats(id: number, count: number): void {
+      release.run({ id, n: count });
     },
 
     hasBookings(id: number): boolean {
