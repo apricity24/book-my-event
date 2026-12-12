@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../components/layout/AuthLayout';
@@ -8,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../lib/errors';
 
 export function LoginPage() {
+  useDocumentTitle('Sign in');
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Booking } from '../api/types';
@@ -13,6 +14,7 @@ import { formatPrice, pluralize } from '../lib/format';
 type Tab = 'upcoming' | 'history';
 
 export function BookingsPage() {
+  useDocumentTitle('My bookings');
   const { data: bookings, isPending, isError, error, refetch } = useMyBookings();
   const cancel = useCancelBooking();
   const toast = useToast();

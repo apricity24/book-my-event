@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { Pencil, Plus, Trash2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import type { EventItem } from '../api/types';
@@ -17,6 +18,7 @@ import { capitalize, formatDateTime, formatPrice } from '../lib/format';
 type Dialog = { type: 'create' } | { type: 'edit' | 'seats' | 'delete'; event: EventItem } | null;
 
 export function AdminPage() {
+  useDocumentTitle('Manage events');
   const { data: events, isPending, isError, error, refetch } = useEvents({}, true);
   const [dialog, setDialog] = useState<Dialog>(null);
   const remove = useDeleteEvent();

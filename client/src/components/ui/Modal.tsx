@@ -31,14 +31,14 @@ export function Modal({ title, onClose, children, width = 'md' }: ModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-      <div className="absolute inset-0 bg-ink/50" onClick={onClose} aria-hidden />
+      <div className="fade-in absolute inset-0 bg-ink/50" onClick={onClose} aria-hidden />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`relative flex max-h-[92vh] w-full flex-col rounded-t-md bg-surface shadow-xl focus:outline-none sm:rounded-md ${widths[width]}`}
+        className={`modal-in relative flex max-h-[92vh] w-full flex-col rounded-t-md bg-surface shadow-xl focus:outline-none sm:rounded-md ${widths[width]}`}
       >
         <header className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 id={titleId} className="text-lg">

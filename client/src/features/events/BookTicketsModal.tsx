@@ -13,7 +13,10 @@ export function BookTicketsModal({ event, onClose }: { event: EventItem; onClose
   const confirm = (tickets: number) =>
     booking.mutate(tickets, {
       onSuccess: (created) => {
-        toast.success(`Booked ${pluralize(created.tickets, 'ticket')} for ${event.name}.`);
+        toast.success(`Booked ${pluralize(created.tickets, 'ticket')} for ${event.name}.`, {
+          label: 'View bookings',
+          to: '/bookings',
+        });
         onClose();
       },
     });

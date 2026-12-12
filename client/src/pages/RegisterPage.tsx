@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
@@ -21,6 +22,7 @@ export function validateRegistration(name: string, email: string, password: stri
 }
 
 export function RegisterPage() {
+  useDocumentTitle('Create account');
   const { user, register } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState('');
