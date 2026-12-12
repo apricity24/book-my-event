@@ -56,7 +56,7 @@ check(
 await shot('02-register-validation');
 await page.getByLabel('Password').fill('a-good-password');
 await page.getByRole('button', { name: 'Create account' }).click();
-await page.getByRole('heading', { name: 'Upcoming events' }).waitFor();
+await page.getByRole('heading', { name: 'Find your next night out.' }).waitFor();
 check('registration signs the user in', true);
 check(
   'no admin nav for regular user',

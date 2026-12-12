@@ -162,9 +162,12 @@ export function AdminPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 tabular-nums">{formatPrice(event.price)}</td>
-                    <td className="px-4 py-3 tabular-nums">
-                      {event.seatsAvailable}{' '}
+                    <td className="w-44 px-4 py-3 tabular-nums">
+                      <span className="font-medium">{event.seatsAvailable}</span>{' '}
                       <span className="text-ink-muted">/ {event.seatsTotal}</span>
+                      <div className="mt-1.5 max-w-28">
+                        <SeatMeter total={event.seatsTotal} available={event.seatsAvailable} />
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end">{actions(event)}</div>
