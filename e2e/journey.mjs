@@ -40,21 +40,21 @@ check(
   await page.getByText('Enter your email address').isVisible(),
 );
 await page.getByLabel('Email').fill('nobody@example.com');
-await page.getByLabel('Password').fill('wrong-password');
+await page.getByLabel('Password', { exact: true }).fill('wrong-password');
 await page.getByRole('button', { name: 'Sign in' }).click();
 await page.getByRole('alert').filter({ hasText: 'Incorrect email or password' }).waitFor();
 check('bad credentials show server error', true);
 await page.getByRole('link', { name: 'Create an account' }).click();
 await page.getByLabel('Full name').fill('Riya Mehta');
 await page.getByLabel('Email').fill(email);
-await page.getByLabel('Password').fill('short');
+await page.getByLabel('Password', { exact: true }).fill('short');
 await page.getByRole('button', { name: 'Create account' }).click();
 check(
   'register validates password length',
   await page.getByText('Password must be at least 8 characters').first().isVisible(),
 );
 await shot('02-register-validation');
-await page.getByLabel('Password').fill('a-good-password');
+await page.getByLabel('Password', { exact: true }).fill('a-good-password');
 await page.getByRole('button', { name: 'Create account' }).click();
 await page.getByRole('heading', { name: 'Find your next night out.' }).waitFor();
 check('registration signs the user in', true);
@@ -150,7 +150,7 @@ const mobile = await browser.newContext({
 const mp = await mobile.newPage();
 await mp.goto(BASE + '/login');
 await mp.getByLabel('Email').fill(email);
-await mp.getByLabel('Password').fill('a-good-password');
+await mp.getByLabel('Password', { exact: true }).fill('a-good-password');
 await mp.getByRole('button', { name: 'Sign in' }).click();
 await mp.locator('article').first().waitFor();
 await mp.waitForTimeout(300);
@@ -165,7 +165,7 @@ await mp.close();
 await page.getByRole('button', { name: /Sign out/ }).click();
 await page.waitForURL('**/login');
 await page.getByLabel('Email').fill('admin@eventbooking.local');
-await page.getByLabel('Password').fill('AdminPass2026!');
+await page.getByLabel('Password', { exact: true }).fill('AdminPass2026!');
 await page.getByRole('button', { name: 'Sign in' }).click();
 await page.getByRole('link', { name: 'Manage' }).click();
 await page.getByRole('heading', { name: 'Manage events' }).waitFor();
