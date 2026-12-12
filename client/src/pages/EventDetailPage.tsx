@@ -68,7 +68,7 @@ export function EventDetailPage() {
   const soon = availability.state === 'started' ? null : relativeDay(event.startsAt);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-16 lg:pb-0">
       <Link
         to="/"
         className="inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink"
