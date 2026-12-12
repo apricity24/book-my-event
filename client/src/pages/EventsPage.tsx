@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, Skeleton } from '../components/ui/feedback';
 import { Button } from '../components/ui/Button';
 import { errorMessage } from '../lib/errors';
 import { monthLabel, pluralize } from '../lib/format';
+import { FeaturedEvent } from '../features/events/FeaturedEvent';
 import { EventCard } from '../features/events/EventCard';
 import { EventFilters, hasAnyFilter } from '../features/events/EventFilters';
 import { useEvents } from '../features/events/hooks';
@@ -36,7 +37,7 @@ function EventGridSkeleton() {
       aria-label="Loading events"
     >
       {Array.from({ length: 6 }, (_, i) => (
-        <Skeleton key={i} className="h-44" />
+        <Skeleton key={i} className="h-72" />
       ))}
     </div>
   );
@@ -69,19 +70,29 @@ export function EventsPage() {
 
   const { data: events, isPending, isError, error, refetch, isFetching } = useEvents(filters);
   const filtered = hasAnyFilter(filters);
+  const featured = !filtered ? events?.find((e) => e.seatsAvailable > 0) : undefined;
   const [sort, setSort] = useState<SortKey>('date');
   const sorted = useMemo(() => sortEvents(events ?? [], sort), [events, sort]);
 
   return (
-    <div className="space-y-8">
-      <header>
-        <p className="text-sm font-medium tracking-wide text-ember uppercase">What's on</p>
-        <h1 className="mt-1 text-3xl sm:text-4xl">Upcoming events</h1>
-        <p className="mt-2 max-w-xl text-ink-soft">
-          Pick something to look forward to. Bookings can be cancelled right up until the event
-          starts.
-        </p>
-      </header>
+    <div className="space-y-10">
+      <section
+        className={`grid items-center gap-8 pt-2 pb-2 ${featured ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14' : ''}`}
+      >
+        <div>
+          <p className="text-sm font-medium text-ember">
+            {events ? `${pluralize(events.length, 'event')} coming up` : 'Upcoming events'}
+          </p>
+          <h1 className="font-display mt-3 text-4xl leading-[1.05] sm:text-5xl lg:text-[3.5rem]">
+            Find your next night&nbsp;out.
+          </h1>
+          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-ink-soft">
+            Concerts, conferences, sport and theatre. Book in a few clicks, and cancel any time
+            before the event starts.
+          </p>
+        </div>
+        {featured && <FeaturedEvent event={featured} />}
+      </section>
 
       <EventFilters filters={filters} onChange={setFilters} />
 
@@ -118,7 +129,7 @@ export function EventsPage() {
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortKey)}
-                  className="h-9 rounded-md border border-line-strong bg-surface px-2 text-sm text-ink focus:border-ink focus:outline-none"
+                  className="h-9 rounded-md border border-line-strong bg-surface px-2 text-sm text-ink shadow-card focus:border-ink focus:outline-none"
                 >
                   {SORT_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -134,7 +145,7 @@ export function EventsPage() {
                   {sort === 'date' &&
                     monthLabel(event.startsAt) !==
                       (index > 0 ? monthLabel(sorted[index - 1]!.startsAt) : null) && (
-                      <h2 className="col-span-full mt-4 border-b border-line pb-2 text-lg first:mt-0">
+                      <h2 className="col-span-full mt-4 text-xl first:mt-0">
                         {monthLabel(event.startsAt)}
                       </h2>
                     )}

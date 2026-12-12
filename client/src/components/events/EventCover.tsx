@@ -91,17 +91,23 @@ const art: Record<Category, (p: Palette, r: Random) => ReactNode> = {
       </g>
     );
   },
-  // Curtain folds and a spotlight
+  // Curtain folds, a stage floor and a spotlight cone
   theatre(p, r) {
     const folds = 8;
     const width = W / folds;
+    const x = between(r, 150, 250);
     return (
       <>
         {Array.from({ length: folds }, (_, i) => (
           <rect key={i} x={i * width} y="0" width={width} height={H} fill={i % 2 ? p.b : 'none'} />
         ))}
-        <ellipse cx={between(r, 130, 270)} cy={H - 20} rx="120" ry="34" fill={p.c} opacity="0.9" />
-        <ellipse cx={between(r, 130, 270)} cy="20" rx="170" ry="8" fill={p.a} />
+        <polygon
+          points={`${x - 14},0 ${x + 14},0 ${x + 110},200 ${x - 110},200`}
+          fill={p.c}
+          opacity="0.2"
+        />
+        <rect x="0" y="200" width={W} height="50" fill={p.a} />
+        <ellipse cx={x} cy="205" rx="110" ry="12" fill={p.c} />
       </>
     );
   },
