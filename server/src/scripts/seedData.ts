@@ -138,7 +138,7 @@ const DEMO_EVENTS: DemoEvent[] = [
   },
 ];
 
-/** Inserts demo events relative to `now`. Does nothing if events already exist. Returns the count added. */
+/** Inserts demo events relative to `now`, at the stated hour in the server's local time. Does nothing if events already exist. Returns the count added. */
 export function seedDemoEvents(db: Database.Database, now: Date = new Date()): number {
   const existing = db.prepare('SELECT COUNT(*) AS n FROM events').get() as { n: number };
   if (existing.n > 0) return 0;
@@ -150,8 +150,8 @@ export function seedDemoEvents(db: Database.Database, now: Date = new Date()): n
   const insertAll = db.transaction(() => {
     for (const event of DEMO_EVENTS) {
       const start = new Date(now);
-      start.setUTCDate(start.getUTCDate() + event.inDays);
-      start.setUTCHours(event.hour, 0, 0, 0);
+      start.setDate(start.getDate() + event.inDays);
+      start.setHours(event.hour, 0, 0, 0);
       insert.run({
         ...event,
         startsAt: start.toISOString(),
