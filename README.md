@@ -195,12 +195,20 @@ delete-blocked states.
 
 ## Design notes
 
-Warm paper background, near-black ink and a single ember accent; Fraunces for headings, Inter for text; 4–6 px
-radii and no gradients or glow. Event cards borrow from a ticket stub (dashed tear line with the date). Every
-data view has loading, empty and error states; forms validate before submitting and map server errors onto fields.
+A warm neutral palette with near-black ink and one ember accent, reserved for primary actions and urgency
+cues. Inter carries the interface; Fraunces appears only in a few editorial headings. Radii stay small
+(6–10 px), shadows are a three-step scale, and there are no gradients or glass effects.
+
+Events have no photo source, so each category gets deterministic poster artwork (`EventCover`): flat-colour
+SVG compositions such as sound rings for concerts, a pitch for sport and curtains for theatre, varied by the
+event code. The homepage leads with a featured "next up" event, an icon category bar and image-led cards;
+event pages have a poster banner and a raised booking card (a sticky "Book tickets" bar on phones). Every data
+view has loading, empty and error states, and forms validate before submitting and map server errors onto
+fields.
 
 ## Known limitations
 
+- Event artwork is generated, not uploaded; there is no image upload.
 - Prices are displayed in USD; there is no payment step (bookings are confirmed immediately).
 - Tokens are stored in `localStorage` and are not revocable before expiry.
 - No rate limiting or password reset.
