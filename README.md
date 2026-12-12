@@ -22,7 +22,8 @@ and search upcoming events, book tickets and cancel bookings; admins manage even
   (filters live in the URL so searches are shareable).
 - Event detail page and a booking panel with a ticket stepper and live total. The Book button is disabled
   when an event is sold out or has started.
-- My Bookings: upcoming vs. past/cancelled, with a confirmed cancel flow.
+- My Bookings: upcoming vs. past/cancelled, a confirmed cancel flow, and "Add to calendar" (.ics download).
+- Account menu (name, email, role, shortcuts, sign out), show/hide password and a strength hint on sign-up.
 
 **Admins**
 
@@ -72,7 +73,8 @@ Key decisions:
 | Backend  | Node.js, TypeScript, Express 5, better-sqlite3 (SQLite file), Zod, jsonwebtoken, bcryptjs |
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, lucide-react    |
 | Testing  | Vitest, Supertest, React Testing Library, V8 coverage                                     |
-| Quality  | ESLint (typescript-eslint), Prettier                                                      |
+| Quality  | ESLint (typescript-eslint), Prettier, GitHub Actions CI                                   |
+| Security | helmet headers, per-IP rate limit on login and registration, bcrypt hashing, Zod input    |
 
 `bcryptjs` (pure JavaScript) was chosen over native `bcrypt` to avoid a second native build step.
 
@@ -171,12 +173,15 @@ Latest recorded run (full output in [`docs/test-report.md`](docs/test-report.md)
 
 | Suite                                            | Result         | Line coverage |
 | ------------------------------------------------ | -------------- | ------------- |
-| Server (Vitest + Supertest)                      | 104 passed     | 97.0 %        |
-| Client (Vitest + Testing Library)                | 63 passed      | 74.1 %        |
+| Server (Vitest + Supertest)                      | 109 passed     | 97.0 %        |
+| Client (Vitest + Testing Library)                | 74 passed      | 77.9 %        |
 | Browser journey (`e2e/journey.mjs`, real Chrome) | 29 / 29 checks | —             |
 
-Client coverage is lower because presentational components such as the event card, filters and admin table
-are verified through the browser journey rather than unit tests.
+Client coverage is lower because some presentational components (filters, the event detail page) are verified
+through the browser journey rather than unit tests. The journey can run against a throwaway stack with
+`BASE_URL` / `SHOT_DIR` and Vite's `API_URL`, so it never has to touch your development database.
+
+CI (`.github/workflows/ci.yml`) runs lint, build and the test suites on every push and pull request.
 
 The backend was developed test-first: the git history shows `test(...)` commits that fail, followed by
 `feat(...)` commits that make them pass.
@@ -211,7 +216,7 @@ fields.
 - Event artwork is generated, not uploaded; there is no image upload.
 - Prices are displayed in USD; there is no payment step (bookings are confirmed immediately).
 - Tokens are stored in `localStorage` and are not revocable before expiry.
-- No rate limiting or password reset.
+- No password reset. The login/registration rate limit is per IP and in memory (resets on restart).
 - Times are shown in the browser's timezone; date-only search bounds use UTC.
 - The booking quantity is capped at 10 per booking in the UI only.
 - Admin accounts come from the seed script; there is no admin user-management UI.
