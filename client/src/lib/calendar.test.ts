@@ -40,7 +40,7 @@ describe('buildIcs', () => {
       ...booking,
       event: { ...booking.event, name: 'Rock, Paper; Scissors', venue: 'Hall\nB' },
     });
-    expect(tricky).toContain('SUMMARY:Rock\\, Paper\; Scissors');
+    expect(tricky).toContain('SUMMARY:Rock\\, Paper\\; Scissors');
     expect(tricky).toContain('LOCATION:Hall\\nB');
   });
 });

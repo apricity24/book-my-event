@@ -13,7 +13,7 @@ const stamp = (date: Date) =>
     .replace(/\.\d{3}/, '');
 
 const escapeText = (text: string) =>
-  text.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 
 /** Builds an RFC 5545 calendar file. Events have no end time, so two hours is assumed. */
 export function buildIcs(booking: IcsBooking): string {
