@@ -47,6 +47,8 @@ describe('buildIcs', () => {
 
 describe('icsFileName', () => {
   it('slugifies the event name', () => {
-    expect(icsFileName('Blue Hour: An Evening of Live Jazz!')).toBe('blue-hour-an-evening-of-live-jazz.ics');
+    expect(icsFileName('Blue Hour: An Evening of Live Jazz!')).toBe(
+      'blue-hour-an-evening-of-live-jazz.ics',
+    );
   });
 });

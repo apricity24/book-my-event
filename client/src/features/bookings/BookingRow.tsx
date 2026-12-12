@@ -1,7 +1,9 @@
+import { CalendarPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Booking } from '../../api/types';
 import { EventCover } from '../../components/events/EventCover';
 import { Button } from '../../components/ui/Button';
+import { downloadIcs } from '../../lib/calendar';
 import {
   capitalize,
   formatDateTime,
@@ -82,16 +84,29 @@ export function BookingRow({
               {pluralize(booking.tickets, 'ticket')} × {formatPrice(booking.unitPrice)}
             </p>
           </div>
-          {booking.canCancel && (
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={() => onCancel(booking)}
-              aria-label={`Cancel booking for ${booking.event.name}`}
-            >
-              Cancel
-            </Button>
-          )}
+          <div className="flex items-center gap-2 sm:flex-col sm:items-end">
+            {phase === 'upcoming' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => downloadIcs(booking)}
+                aria-label={`Add ${booking.event.name} to calendar`}
+              >
+                <CalendarPlus className="size-4" aria-hidden />
+                Add to calendar
+              </Button>
+            )}
+            {booking.canCancel && (
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => onCancel(booking)}
+                aria-label={`Cancel booking for ${booking.event.name}`}
+              >
+                Cancel
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </li>
