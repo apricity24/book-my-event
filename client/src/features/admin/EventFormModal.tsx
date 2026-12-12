@@ -129,8 +129,10 @@ export function EventFormModal({ event, onClose }: { event?: EventItem; onClose:
         <p className="pt-2 text-xs font-semibold tracking-wide text-ink-muted uppercase">
           Schedule &amp; tickets
         </p>
-        <div className={`grid gap-4 ${isNew ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
-          <TextField label="Starts" type="datetime-local" {...bind('startsAt')} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className={isNew ? 'sm:col-span-2' : undefined}>
+            <TextField label="Starts" type="datetime-local" {...bind('startsAt')} />
+          </div>
           <TextField
             label="Ticket price ($)"
             type="number"

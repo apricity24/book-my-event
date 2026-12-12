@@ -81,17 +81,27 @@ export function EventsPage() {
       >
         <div>
           <p className="text-sm font-medium text-ember">
-            {events ? `${pluralize(events.length, 'event')} coming up` : 'Upcoming events'}
+            {events && !filtered
+              ? `${pluralize(events.length, 'event')} coming up`
+              : 'Upcoming events'}
           </p>
-          <h1 className="font-display mt-3 text-4xl leading-[1.05] sm:text-5xl lg:text-[3.5rem]">
+          <h1
+            className={`font-display mt-3 leading-[1.05] ${filtered ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl lg:text-[3.5rem]'}`}
+          >
             Find your next night&nbsp;out.
           </h1>
-          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-ink-soft">
+          <p
+            className={`mt-4 max-w-md text-[17px] leading-relaxed text-ink-soft ${filtered ? 'hidden' : ''}`}
+          >
             Concerts, conferences, sport and theatre. Book in a few clicks, and cancel any time
             before the event starts.
           </p>
         </div>
-        {featured && <FeaturedEvent event={featured} />}
+        {featured && (
+          <div className="hidden lg:block">
+            <FeaturedEvent event={featured} />
+          </div>
+        )}
       </section>
 
       <EventFilters filters={filters} onChange={setFilters} />

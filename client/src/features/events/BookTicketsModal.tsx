@@ -3,13 +3,14 @@ import { EventCover } from '../../components/events/EventCover';
 import { Modal } from '../../components/ui/Modal';
 import { useToast } from '../../components/ui/Toast';
 import { errorMessage } from '../../lib/errors';
-import { formatLongDate, formatTimeRange, pluralize } from '../../lib/format';
+import { formatTimeRange, getDateParts, pluralize } from '../../lib/format';
 import { useBookTickets } from '../bookings/hooks';
 import { BookingPanel } from './BookingPanel';
 
 export function BookTicketsModal({ event, onClose }: { event: EventItem; onClose: () => void }) {
   const toast = useToast();
   const booking = useBookTickets(event.id);
+  const date = getDateParts(event.startsAt);
 
   const confirm = (tickets: number) =>
     booking.mutate(tickets, {
@@ -29,9 +30,9 @@ export function BookTicketsModal({ event, onClose }: { event: EventItem; onClose
           <EventCover category={event.category} seed={event.code} />
         </div>
         <div className="min-w-0">
-          <p className="truncate font-semibold">{event.name}</p>
+          <p className="leading-snug font-semibold">{event.name}</p>
           <p className="text-sm text-ink-muted">
-            {formatLongDate(event.startsAt)} · {formatTimeRange(event.startsAt)}
+            {date.weekday}, {date.month} {date.day} · {formatTimeRange(event.startsAt)}
           </p>
           <p className="truncate text-sm text-ink-muted">{event.venue}</p>
         </div>

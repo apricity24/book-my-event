@@ -132,7 +132,7 @@ export function EventDetailPage() {
           </div>
         </article>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside id="book" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-xl border border-line bg-surface p-6 shadow-lift">
             <div className="flex items-baseline justify-between">
               <p className="text-3xl font-semibold tracking-tight">{formatPrice(event.price)}</p>
@@ -162,6 +162,25 @@ export function EventDetailPage() {
             </div>
           </div>
         </aside>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur-sm lg:hidden">
+        <div>
+          <p className="text-lg leading-tight font-semibold">{formatPrice(event.price)}</p>
+          <p className="text-xs text-ink-muted">{availability.label}</p>
+        </div>
+        {availability.bookable ? (
+          <a
+            href="#book"
+            className="inline-flex h-11 items-center rounded-md bg-ember px-6 text-[15px] font-medium text-white shadow-card"
+          >
+            Book tickets
+          </a>
+        ) : (
+          <span className="inline-flex h-11 items-center rounded-md bg-sunken px-6 text-[15px] font-medium text-ink-muted">
+            {availability.label}
+          </span>
+        )}
       </div>
     </div>
   );

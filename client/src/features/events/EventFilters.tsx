@@ -47,7 +47,7 @@ export function EventFilters({ filters, onChange }: EventFiltersProps) {
             placeholder="Search by event, venue or code"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-12 w-full rounded-lg border border-line-strong bg-surface pr-4 pl-11 text-[15px] shadow-card transition-colors placeholder:text-ink-muted hover:border-ink-muted focus:border-ink focus:ring-[3px] focus:ring-ink/10 focus:outline-none"
+            className="h-12 w-full rounded-lg border border-line-strong bg-surface pr-4 pl-11 text-[15px] shadow-card transition-colors placeholder:text-ink-muted hover:border-ink-muted focus:border-ink focus:ring-[3px] focus:ring-ink/10 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
           />
         </div>
         <Button
