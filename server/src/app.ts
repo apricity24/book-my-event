@@ -1,5 +1,7 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
 import type Database from 'better-sqlite3';
 import type { AppConfig } from './config/env.js';
 import { createAuthController } from './controllers/authController.js';
@@ -22,11 +24,15 @@ export interface AppDependencies {
   config: AppConfig;
   /** Clock used for all time-based business rules; injectable for tests. */
   now?: () => Date;
+  /** Throttles login and registration per client IP. Disabled when omitted. */
+  authRateLimit?: { windowMs: number; max: number };
 }
 
 export function createApp(deps: AppDependencies): Express {
   const now = deps.now ?? (() => new Date());
   const app = express();
+  app.disable('x-powered-by');
+  app.use(helmet());
   app.use(cors({ origin: deps.config.corsOrigin }));
   app.use(express.json());
 
@@ -37,6 +43,24 @@ export function createApp(deps: AppDependencies): Express {
   const users = createUserRepository(deps.db);
   const authService = createAuthService(users, deps.config);
   const authenticate = createAuthenticate(authService, users);
+
+  if (deps.authRateLimit) {
+    const limiter = rateLimit({
+      windowMs: deps.authRateLimit.windowMs,
+      limit: deps.authRateLimit.max,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+      handler: (_req, res) => {
+        res.status(429).json({
+          error: {
+            code: 'RATE_LIMITED',
+            message: 'Too many attempts. Please wait a few minutes and try again.',
+          },
+        });
+      },
+    });
+    app.post(['/api/auth/login', '/api/auth/register'], limiter);
+  }
 
   app.use('/api/auth', createAuthRouter(createAuthController(authService), authenticate));
 
