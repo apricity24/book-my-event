@@ -4,3 +4,5 @@ coverage
 package-lock.json
 prompts
 docs/screenshots
+docs/test-report.md
+docs/e2e-results.txt
