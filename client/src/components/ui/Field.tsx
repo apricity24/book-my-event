@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import {
   useId,
   type InputHTMLAttributes,
@@ -83,15 +84,21 @@ export function SelectField({
   return (
     <FieldShell label={label} error={error} hint={hint}>
       {({ id, describedBy, invalid }) => (
-        <select
-          id={id}
-          aria-invalid={invalid}
-          aria-describedby={describedBy}
-          className={`${control} h-10 ${border(invalid)} ${className}`}
-          {...rest}
-        >
-          {children}
-        </select>
+        <div className="relative">
+          <select
+            id={id}
+            aria-invalid={invalid}
+            aria-describedby={describedBy}
+            className={`${control} h-10 cursor-pointer appearance-none pr-9 ${border(invalid)} ${className}`}
+            {...rest}
+          >
+            {children}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-muted"
+            aria-hidden
+          />
+        </div>
       )}
     </FieldShell>
   );

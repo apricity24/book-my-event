@@ -2,6 +2,7 @@ import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { Fragment, useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { EventFilters as Filters, EventItem } from '../api/types';
+import { SortSelect } from '../components/ui/SortSelect';
 import { EmptyState, ErrorState, Skeleton } from '../components/ui/feedback';
 import { Button } from '../components/ui/Button';
 import { errorMessage } from '../lib/errors';
@@ -134,20 +135,7 @@ export function EventsPage() {
           <>
             <div className="mb-4 flex items-center justify-between gap-4">
               <p className="text-sm text-ink-muted">{pluralize(events.length, 'event')}</p>
-              <label className="flex items-center gap-2 text-sm text-ink-muted">
-                Sort by
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value as SortKey)}
-                  className="h-9 rounded-md border border-line-strong bg-surface px-2 text-sm text-ink shadow-card focus:border-ink focus:outline-none"
-                >
-                  {SORT_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <SortSelect label="Sort by" value={sort} options={SORT_OPTIONS} onChange={setSort} />
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {sorted.map((event, index) => (
