@@ -162,7 +162,8 @@ check(
 await mp.close();
 
 // Admin
-await page.getByRole('button', { name: /Sign out/ }).click();
+await page.getByRole('button', { name: 'Account menu' }).click();
+await page.getByRole('menuitem', { name: 'Sign out' }).click();
 await page.waitForURL('**/login');
 await page.getByLabel('Email').fill('admin@eventbooking.local');
 await page.getByLabel('Password', { exact: true }).fill('AdminPass2026!');
