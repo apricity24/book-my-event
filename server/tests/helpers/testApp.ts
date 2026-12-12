@@ -11,6 +11,8 @@ export interface TestContext {
   app: Express;
   db: Database.Database;
   config: AppConfig;
+  /** Moves the application clock; defaults to the real time. */
+  setNow: (date: Date | null) => void;
   cleanup: () => void;
 }
 
@@ -25,11 +27,15 @@ export function createTestContext(): TestContext {
     corsOrigin: '*',
   };
   const db = openDatabase(config.databasePath);
-  const app = createApp({ db, config });
+  let fixedNow: Date | null = null;
+  const app = createApp({ db, config, now: () => fixedNow ?? new Date() });
   return {
     app,
     db,
     config,
+    setNow: (date) => {
+      fixedNow = date;
+    },
     cleanup: () => {
       db.close();
       rmSync(dir, { recursive: true, force: true });
