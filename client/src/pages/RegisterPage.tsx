@@ -97,7 +97,13 @@ export function RegisterPage() {
           onChange={(e) => setPassword(e.target.value)}
           error={errors.password}
         />
-        <Button type="submit" variant="accent" size="lg" loading={submitting} className="w-full">
+        <Button
+          type="submit"
+          variant="accent"
+          size="lg"
+          loading={submitting}
+          className="mt-2 w-full"
+        >
           Create account
         </Button>
       </form>

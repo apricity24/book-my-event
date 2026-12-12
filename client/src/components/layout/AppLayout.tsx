@@ -1,5 +1,5 @@
 import { LogOut } from 'lucide-react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Logo } from './Logo';
 
@@ -19,6 +19,8 @@ const initials = (name: string) =>
 export function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const eventsActive = pathname === '/' || pathname.startsWith('/events');
 
   const signOut = () => {
     logout();
@@ -31,7 +33,7 @@ export function AppLayout() {
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
           <Logo compact />
           <nav aria-label="Main" className="flex flex-1 items-center gap-1">
-            <NavLink to="/" end className={navLink}>
+            <NavLink to="/" className={() => navLink({ isActive: eventsActive })}>
               Events
             </NavLink>
             <NavLink to="/bookings" className={navLink}>
