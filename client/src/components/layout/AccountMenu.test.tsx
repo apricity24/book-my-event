@@ -2,12 +2,13 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import type { User } from '../../api/types';
 import { AccountMenu } from './AccountMenu';
 
 const asha = { id: 1, name: 'Asha Rao', email: 'asha@example.com', role: 'user' as const };
 const admin = { id: 2, name: 'Site Admin', email: 'admin@example.com', role: 'admin' as const };
 
-const setup = (user = asha, onSignOut = vi.fn()) => {
+const setup = (user: User = asha, onSignOut = vi.fn()) => {
   render(
     <MemoryRouter>
       <AccountMenu user={user} onSignOut={onSignOut} />
@@ -29,7 +30,10 @@ describe('AccountMenu', () => {
   it('links to My bookings and signs out', async () => {
     const onSignOut = setup();
     await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
-    expect(screen.getByRole('menuitem', { name: 'My bookings' })).toHaveAttribute('href', '/bookings');
+    expect(screen.getByRole('menuitem', { name: 'My bookings' })).toHaveAttribute(
+      'href',
+      '/bookings',
+    );
     await userEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
     expect(onSignOut).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
@@ -49,7 +53,10 @@ describe('AccountMenu', () => {
   it('offers event management and an admin label only to admins', async () => {
     setup(admin);
     await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
-    expect(screen.getByRole('menuitem', { name: 'Manage events' })).toHaveAttribute('href', '/admin');
+    expect(screen.getByRole('menuitem', { name: 'Manage events' })).toHaveAttribute(
+      'href',
+      '/admin',
+    );
     expect(screen.getByText('Admin')).toBeInTheDocument();
   });
 

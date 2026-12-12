@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { Button } from '../components/ui/Button';
 import { TextField } from '../components/ui/Field';
+import { PasswordField } from '../components/ui/PasswordField';
 import { FormError } from '../components/ui/feedback';
 import { useAuth } from '../context/AuthContext';
 import { errorMessage, fieldErrors } from '../lib/errors';
@@ -88,9 +89,9 @@ export function RegisterPage() {
           onChange={(e) => setEmail(e.target.value)}
           error={errors.email}
         />
-        <TextField
+        <PasswordField
           label="Password"
-          type="password"
+          showStrength
           autoComplete="new-password"
           hint="At least 8 characters"
           value={password}

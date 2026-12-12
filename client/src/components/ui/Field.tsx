@@ -7,7 +7,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 
-const control =
+export const control =
   'w-full rounded-md border bg-surface px-3 text-sm text-ink shadow-card placeholder:text-ink-muted transition-colors hover:border-ink-muted focus:border-ink focus:ring-[3px] focus:ring-ink/10 focus:outline-none focus-visible:outline-none disabled:bg-sunken disabled:text-ink-muted';
 
 interface FieldShellProps {
@@ -17,7 +17,7 @@ interface FieldShellProps {
   children: (props: { id: string; describedBy?: string; invalid: boolean }) => ReactNode;
 }
 
-function FieldShell({ label, error, hint, children }: FieldShellProps) {
+export function FieldShell({ label, error, hint, children }: FieldShellProps) {
   const id = useId();
   const messageId = `${id}-msg`;
   return (
@@ -43,7 +43,7 @@ function FieldShell({ label, error, hint, children }: FieldShellProps) {
   );
 }
 
-const border = (invalid: boolean) => (invalid ? 'border-ember' : 'border-line-strong');
+export const border = (invalid: boolean) => (invalid ? 'border-ember' : 'border-line-strong');
 
 interface BaseProps {
   label: string;
