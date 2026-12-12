@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Logo } from './Logo';
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
-  `rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+  `rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors sm:px-3 ${
     isActive ? 'bg-sunken text-ink' : 'text-ink-muted hover:bg-sunken/60 hover:text-ink'
   }`;
 

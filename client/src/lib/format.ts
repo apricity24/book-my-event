@@ -75,3 +75,13 @@ export function relativeDay(iso: string, now: Date = new Date()): string | null 
 
 export const monthLabel = (iso: string): string =>
   new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(new Date(iso));
+
+/** "Sat, Jan 2, 2027" */
+export function formatShortDate(iso: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(iso));
+}

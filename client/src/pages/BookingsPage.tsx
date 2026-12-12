@@ -21,7 +21,9 @@ export function BookingsPage() {
   const [tab, setTab] = useState<Tab>('upcoming');
   const [pending, setPending] = useState<Booking | null>(null);
 
-  const upcoming = bookings?.filter((b) => getBookingPhase(b) === 'upcoming') ?? [];
+  const upcoming = (bookings?.filter((b) => getBookingPhase(b) === 'upcoming') ?? []).sort((a, b) =>
+    a.event.startsAt.localeCompare(b.event.startsAt),
+  );
   const history = bookings?.filter((b) => getBookingPhase(b) !== 'upcoming') ?? [];
   const visible = tab === 'upcoming' ? upcoming : history;
 
@@ -42,12 +44,15 @@ export function BookingsPage() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <p className="text-sm font-medium tracking-wide text-ember uppercase">Your tickets</p>
-        <h1 className="mt-1 text-3xl sm:text-4xl">My bookings</h1>
+      <header className="max-w-xl">
+        <h1 className="font-display text-4xl sm:text-5xl">My bookings</h1>
+        <p className="mt-3 text-ink-soft">
+          Everything you have booked, in one place. You can cancel any confirmed booking until its
+          event starts.
+        </p>
       </header>
 
-      <div role="tablist" aria-label="Booking status" className="flex gap-1 border-b border-line">
+      <div role="tablist" aria-label="Booking status" className="flex gap-6 border-b border-line">
         {(
           [
             ['upcoming', 'Upcoming', upcoming.length],
@@ -60,9 +65,9 @@ export function BookingsPage() {
             type="button"
             aria-selected={tab === key}
             onClick={() => setTab(key)}
-            className={`-mb-px border-b-2 px-3 py-2.5 text-sm font-medium ${
+            className={`-mb-px border-b-2 px-0.5 py-3 text-sm font-medium ${
               tab === key
-                ? 'border-ember text-ink'
+                ? 'border-ink text-ink'
                 : 'border-transparent text-ink-muted hover:text-ink'
             }`}
           >

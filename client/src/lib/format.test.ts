@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatPrice, formatTimeRange, monthLabel, pluralize, relativeDay } from './format';
+import {
+  formatPrice,
+  formatShortDate,
+  formatTimeRange,
+  monthLabel,
+  pluralize,
+  relativeDay,
+} from './format';
 
 describe('formatPrice', () => {
   it('shows whole amounts without decimals', () => {
@@ -48,5 +55,11 @@ describe('relativeDay', () => {
 describe('monthLabel', () => {
   it('formats month and year', () => {
     expect(monthLabel(new Date(2030, 5, 10).toISOString())).toBe('June 2030');
+  });
+});
+
+describe('formatShortDate', () => {
+  it('abbreviates weekday and month', () => {
+    expect(formatShortDate(new Date(2030, 5, 10, 12).toISOString())).toBe('Mon, Jun 10, 2030');
   });
 });
