@@ -172,7 +172,7 @@ Latest recorded run (full output in [`docs/test-report.md`](docs/test-report.md)
 | Suite                                            | Result         | Line coverage |
 | ------------------------------------------------ | -------------- | ------------- |
 | Server (Vitest + Supertest)                      | 104 passed     | 97.0 %        |
-| Client (Vitest + Testing Library)                | 31 passed      | 71.8 %        |
+| Client (Vitest + Testing Library)                | 59 passed      | 74.1 %        |
 | Browser journey (`e2e/journey.mjs`, real Chrome) | 29 / 29 checks | —             |
 
 Client coverage is lower because presentational components such as the event card, filters and admin table
