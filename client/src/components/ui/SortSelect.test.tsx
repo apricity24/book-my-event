@@ -24,7 +24,10 @@ describe('SortSelect', () => {
 
     await userEvent.click(trigger);
     expect(screen.getAllByRole('option')).toHaveLength(3);
-    expect(screen.getByRole('option', { name: 'Soonest first' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('option', { name: 'Soonest first' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 
   it('selects an option, updates the label and closes', async () => {
