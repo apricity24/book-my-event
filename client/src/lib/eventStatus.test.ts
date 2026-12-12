@@ -6,7 +6,11 @@ const before = new Date('2030-05-01T00:00:00Z');
 
 describe('getAvailability', () => {
   it('is open when seats remain and the event has not started', () => {
-    expect(getAvailability(base, before)).toEqual({ state: 'open', bookable: true, label: '50 left' });
+    expect(getAvailability(base, before)).toEqual({
+      state: 'open',
+      bookable: true,
+      label: '50 left',
+    });
   });
 
   it('warns when few seats remain', () => {

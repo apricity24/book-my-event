@@ -1,0 +1,120 @@
+import {
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react';
+
+const control =
+  'w-full rounded-md border bg-surface px-3 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-ink focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ink/10 disabled:bg-sunken disabled:text-ink-muted';
+
+interface FieldShellProps {
+  label: string;
+  error?: string;
+  hint?: string;
+  children: (props: { id: string; describedBy?: string; invalid: boolean }) => ReactNode;
+}
+
+function FieldShell({ label, error, hint, children }: FieldShellProps) {
+  const id = useId();
+  const messageId = `${id}-msg`;
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="block text-sm font-medium text-ink">
+        {label}
+      </label>
+      {children({
+        id,
+        describedBy: error || hint ? messageId : undefined,
+        invalid: Boolean(error),
+      })}
+      {error ? (
+        <p id={messageId} className="text-sm text-ember-dark">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={messageId} className="text-xs text-ink-muted">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+const border = (invalid: boolean) => (invalid ? 'border-ember' : 'border-line-strong');
+
+interface BaseProps {
+  label: string;
+  error?: string;
+  hint?: string;
+}
+
+export function TextField({
+  label,
+  error,
+  hint,
+  className = '',
+  ...rest
+}: BaseProps & InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <FieldShell label={label} error={error} hint={hint}>
+      {({ id, describedBy, invalid }) => (
+        <input
+          id={id}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          className={`${control} h-10 ${border(invalid)} ${className}`}
+          {...rest}
+        />
+      )}
+    </FieldShell>
+  );
+}
+
+export function SelectField({
+  label,
+  error,
+  hint,
+  children,
+  className = '',
+  ...rest
+}: BaseProps & SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <FieldShell label={label} error={error} hint={hint}>
+      {({ id, describedBy, invalid }) => (
+        <select
+          id={id}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          className={`${control} h-10 ${border(invalid)} ${className}`}
+          {...rest}
+        >
+          {children}
+        </select>
+      )}
+    </FieldShell>
+  );
+}
+
+export function TextAreaField({
+  label,
+  error,
+  hint,
+  className = '',
+  ...rest
+}: BaseProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <FieldShell label={label} error={error} hint={hint}>
+      {({ id, describedBy, invalid }) => (
+        <textarea
+          id={id}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          className={`${control} min-h-24 py-2 ${border(invalid)} ${className}`}
+          {...rest}
+        />
+      )}
+    </FieldShell>
+  );
+}

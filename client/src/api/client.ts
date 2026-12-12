@@ -23,14 +23,14 @@ export const setUnauthorizedHandler = (handler: () => void) => {
   onUnauthorized = handler;
 };
 
-type Query = Record<string, string | number | boolean | undefined | null>;
+type Query = object;
 
 export async function api<T>(
   path: string,
   options: { method?: string; body?: unknown; query?: Query } = {},
 ): Promise<T> {
   const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(options.query ?? {})) {
+  for (const [key, value] of Object.entries(options.query ?? {}) as [string, unknown][]) {
     if (value !== undefined && value !== null && value !== '') params.set(key, String(value));
   }
   const url = `/api${path}${params.size ? `?${params}` : ''}`;
@@ -47,7 +47,11 @@ export async function api<T>(
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
   } catch {
-    throw new ApiError(0, 'NETWORK_ERROR', 'Cannot reach the server. Check your connection and try again.');
+    throw new ApiError(
+      0,
+      'NETWORK_ERROR',
+      'Cannot reach the server. Check your connection and try again.',
+    );
   }
 
   if (response.status === 204) return undefined as T;

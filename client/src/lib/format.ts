@@ -11,7 +11,8 @@ export function formatPrice(amount: number): string {
   return Number.isInteger(amount) ? wholeCurrency.format(amount) : currency.format(amount);
 }
 
-export const pluralize = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
+export const pluralize = (count: number, noun: string) =>
+  `${count} ${noun}${count === 1 ? '' : 's'}`;
 
 export function formatTimeRange(iso: string, timeZone?: string): string {
   return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone }).format(
