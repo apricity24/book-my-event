@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+
+  --color-paper: #faf8f3;
+  --color-surface: #ffffff;
+  --color-sunken: #f1ede4;
+  --color-line: #e4dfd3;
+  --color-line-strong: #cfc8b8;
+  --color-ink: #17140f;
+  --color-ink-soft: #4d473c;
+  --color-ink-muted: #7a7366;
+  --color-ember: #d8461f;
+  --color-ember-dark: #b53613;
+  --color-ember-tint: #fbe9e2;
+  --color-moss: #2f6b4f;
+  --color-moss-tint: #e4f0e9;
+  --color-amber-tint: #fbf0d6;
+  --color-amber-ink: #7a5300;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 2px;
+  }
+}
