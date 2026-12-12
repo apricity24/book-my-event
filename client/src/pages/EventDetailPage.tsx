@@ -1,18 +1,33 @@
-import { ArrowLeft, CalendarDays, Clock, MapPin, Ticket } from 'lucide-react';
+import { ArrowLeft, CalendarDays, MapPin, ShieldCheck, Ticket } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
+import { EventCover } from '../components/events/EventCover';
 import { Badge } from '../components/ui/Badge';
 import { EmptyState, ErrorState, Skeleton } from '../components/ui/feedback';
+import { SeatMeter } from '../components/ui/SeatMeter';
 import { useToast } from '../components/ui/Toast';
+import { useBookTickets } from '../features/bookings/hooks';
 import { BookingPanel } from '../features/events/BookingPanel';
 import { useEvent } from '../features/events/hooks';
-import { useBookTickets } from '../features/bookings/hooks';
+import { CATEGORY_ICONS } from '../lib/category';
 import { errorMessage } from '../lib/errors';
 import { getAvailability } from '../lib/eventStatus';
-import { CATEGORY_ICONS } from '../lib/category';
+import {
+  capitalize,
+  formatLongDate,
+  formatPrice,
+  formatTimeRange,
+  pluralize,
+  relativeDay,
+} from '../lib/format';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
-import { SeatMeter } from '../components/ui/SeatMeter';
-import { capitalize, formatLongDate, formatPrice, formatTimeRange, pluralize } from '../lib/format';
+
+const availabilityTone = {
+  open: 'moss',
+  low: 'amber',
+  sold_out: 'neutral',
+  started: 'neutral',
+} as const;
 
 export function EventDetailPage() {
   const id = Number(useParams().id);
@@ -23,9 +38,10 @@ export function EventDetailPage() {
 
   if (isPending) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-8 w-1/2" />
-        <Skeleton className="h-64" />
+      <div className="space-y-6" aria-busy="true" aria-label="Loading event">
+        <Skeleton className="h-5 w-24" />
+        <Skeleton className="h-72" />
+        <Skeleton className="h-10 w-2/3" />
       </div>
     );
   }
@@ -49,6 +65,7 @@ export function EventDetailPage() {
   const availability = getAvailability(event);
   const sold = event.seatsTotal - event.seatsAvailable;
   const CategoryIcon = CATEGORY_ICONS[event.category];
+  const soon = availability.state === 'started' ? null : relativeDay(event.startsAt);
 
   return (
     <div className="space-y-6">
@@ -60,62 +77,73 @@ export function EventDetailPage() {
         All events
       </Link>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+      <div className="h-56 overflow-hidden rounded-xl border border-line sm:h-80">
+        <EventCover category={event.category} seed={event.code} />
+      </div>
+
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
         <article>
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium tracking-wide text-ember uppercase">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft">
               <CategoryIcon className="size-4" aria-hidden />
               {capitalize(event.category)}
             </span>
-            <Badge
-              tone={
-                availability.state === 'low'
-                  ? 'amber'
-                  : availability.state === 'open'
-                    ? 'moss'
-                    : 'neutral'
-              }
-            >
-              {availability.label}
-            </Badge>
+            <Badge tone={availabilityTone[availability.state]}>{availability.label}</Badge>
           </div>
-          <h1 className="text-3xl sm:text-5xl">{event.name}</h1>
+          <h1 className="font-display mt-4 text-4xl leading-[1.05] sm:text-5xl">{event.name}</h1>
 
-          <dl className="mt-8 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2">
-            {[
-              { icon: CalendarDays, label: 'Date', value: formatLongDate(event.startsAt) },
-              { icon: Clock, label: 'Starts', value: formatTimeRange(event.startsAt) },
-              { icon: MapPin, label: 'Venue', value: event.venue },
-              { icon: Ticket, label: 'Event code', value: event.code },
-            ].map(({ icon: Icon, label, value }) => (
-              <div key={label} className="flex items-start gap-3 bg-surface p-4">
-                <Icon className="mt-0.5 size-4 text-ink-muted" aria-hidden />
-                <div>
-                  <dt className="text-xs text-ink-muted">{label}</dt>
-                  <dd className="text-sm font-medium">{value}</dd>
-                </div>
+          <dl className="mt-8 divide-y divide-line border-y border-line">
+            <div className="flex items-start gap-4 py-4">
+              <CalendarDays className="mt-0.5 size-5 text-ink-muted" aria-hidden />
+              <div>
+                <dt className="sr-only">When</dt>
+                <dd className="font-medium">{formatLongDate(event.startsAt)}</dd>
+                <dd className="text-sm text-ink-muted">
+                  Starts at {formatTimeRange(event.startsAt)}
+                  {soon && <span className="font-medium text-ember"> · {soon}</span>}
+                </dd>
               </div>
-            ))}
+            </div>
+            <div className="flex items-start gap-4 py-4">
+              <MapPin className="mt-0.5 size-5 text-ink-muted" aria-hidden />
+              <div>
+                <dt className="sr-only">Where</dt>
+                <dd className="font-medium">{event.venue}</dd>
+              </div>
+            </div>
+            <div className="flex items-start gap-4 py-4">
+              <Ticket className="mt-0.5 size-5 text-ink-muted" aria-hidden />
+              <div>
+                <dt className="sr-only">Event code</dt>
+                <dd className="font-medium">{event.code}</dd>
+                <dd className="text-sm text-ink-muted">Event code</dd>
+              </div>
+            </div>
           </dl>
 
           <h2 className="mt-10 text-xl">About this event</h2>
-          <p className="mt-2 max-w-prose leading-relaxed whitespace-pre-line text-ink-soft">
+          <p className="mt-3 max-w-prose leading-relaxed whitespace-pre-line text-ink-soft">
             {event.description || 'No further details have been provided for this event.'}
           </p>
+
+          <div className="mt-8 flex items-start gap-3 rounded-lg bg-sunken px-4 py-3 text-sm text-ink-soft">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-moss" aria-hidden />
+            <p>Free cancellation until the event starts. Seats go straight back on sale.</p>
+          </div>
         </article>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-md border border-line bg-surface p-5">
-            <p className="text-xs text-ink-muted">
-              {event.price === 0 ? 'Entry' : 'Price per ticket'}
-            </p>
-            <p className="font-display text-3xl font-semibold">{formatPrice(event.price)}</p>
-            <div className="mt-3">
-              <SeatMeter total={event.seatsTotal} available={event.seatsAvailable} />
+          <div className="rounded-xl border border-line bg-surface p-6 shadow-lift">
+            <div className="flex items-baseline justify-between">
+              <p className="text-3xl font-semibold tracking-tight">{formatPrice(event.price)}</p>
+              <p className="text-sm text-ink-muted">{event.price === 0 ? 'entry' : 'per ticket'}</p>
             </div>
-            <p className="mt-1 text-xs text-ink-muted">
-              {pluralize(sold, 'ticket')} booked of {event.seatsTotal}
-            </p>
+            <div className="mt-4">
+              <SeatMeter total={event.seatsTotal} available={event.seatsAvailable} />
+              <p className="mt-1.5 text-xs text-ink-muted">
+                {pluralize(sold, 'ticket')} booked of {event.seatsTotal}
+              </p>
+            </div>
             <div className="mt-5 border-t border-line pt-5">
               <BookingPanel
                 event={event}
@@ -124,9 +152,10 @@ export function EventDetailPage() {
                 onConfirm={(tickets) =>
                   booking.mutate(tickets, {
                     onSuccess: (b) =>
-                      toast.success(
-                        `Booked ${pluralize(b.tickets, 'ticket')}. Find them under My bookings.`,
-                      ),
+                      toast.success(`Booked ${pluralize(b.tickets, 'ticket')}.`, {
+                        label: 'View bookings',
+                        to: '/bookings',
+                      }),
                   })
                 }
               />

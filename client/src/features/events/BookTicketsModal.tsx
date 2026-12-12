@@ -1,4 +1,5 @@
 import type { EventItem } from '../../api/types';
+import { EventCover } from '../../components/events/EventCover';
 import { Modal } from '../../components/ui/Modal';
 import { useToast } from '../../components/ui/Toast';
 import { errorMessage } from '../../lib/errors';
@@ -23,11 +24,17 @@ export function BookTicketsModal({ event, onClose }: { event: EventItem; onClose
 
   return (
     <Modal title="Book tickets" onClose={onClose} width="sm">
-      <div className="mb-5">
-        <p className="font-display text-lg font-semibold">{event.name}</p>
-        <p className="text-sm text-ink-muted">
-          {formatLongDate(event.startsAt)} · {formatTimeRange(event.startsAt)} · {event.venue}
-        </p>
+      <div className="mb-5 flex items-center gap-3">
+        <div className="size-14 shrink-0 overflow-hidden rounded-lg">
+          <EventCover category={event.category} seed={event.code} />
+        </div>
+        <div className="min-w-0">
+          <p className="truncate font-semibold">{event.name}</p>
+          <p className="text-sm text-ink-muted">
+            {formatLongDate(event.startsAt)} · {formatTimeRange(event.startsAt)}
+          </p>
+          <p className="truncate text-sm text-ink-muted">{event.venue}</p>
+        </div>
       </div>
       <BookingPanel
         event={event}
