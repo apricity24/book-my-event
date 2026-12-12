@@ -111,6 +111,7 @@ export function EventFormModal({ event, onClose }: { event?: EventItem; onClose:
     <Modal title={isNew ? 'New event' : 'Edit event'} onClose={onClose} width="lg">
       <form onSubmit={submit} noValidate className="space-y-4">
         {showFormError && <FormError message={errorMessage(mutation.error)} />}
+        <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">Basics</p>
         <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
           <TextField label="Event code" {...bind('code')} />
           <TextField label="Name" {...bind('name')} />
@@ -125,6 +126,9 @@ export function EventFormModal({ event, onClose }: { event?: EventItem; onClose:
             ))}
           </SelectField>
         </div>
+        <p className="pt-2 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+          Schedule &amp; tickets
+        </p>
         <div className={`grid gap-4 ${isNew ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
           <TextField label="Starts" type="datetime-local" {...bind('startsAt')} />
           <TextField
@@ -137,6 +141,7 @@ export function EventFormModal({ event, onClose }: { event?: EventItem; onClose:
           />
           {isNew && <TextField label="Seats" type="number" min={0} step={1} {...bind('seats')} />}
         </div>
+        <p className="pt-2 text-xs font-semibold tracking-wide text-ink-muted uppercase">About</p>
         <TextAreaField label="Description" {...bind('description')} />
         {!isNew && (
           <p className="text-xs text-ink-muted">

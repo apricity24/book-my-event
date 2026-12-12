@@ -15,7 +15,7 @@ export function SeatMeter({ total, available }: SeatMeterProps) {
       aria-valuemax={100}
       aria-valuenow={booked}
       aria-valuetext={`${booked}% booked`}
-      className="h-1 w-full overflow-hidden rounded-full bg-sunken"
+      className="h-1 w-full overflow-hidden rounded-full bg-line"
     >
       <div
         className={`h-full rounded-full transition-[width] duration-500 ${nearlyFull || available === 0 ? 'bg-ember' : 'bg-ink-muted/60'}`}

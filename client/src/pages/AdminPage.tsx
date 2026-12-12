@@ -2,7 +2,9 @@ import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { Pencil, Plus, Trash2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import type { EventItem } from '../api/types';
+import { EventCover } from '../components/events/EventCover';
 import { Badge } from '../components/ui/Badge';
+import { SeatMeter } from '../components/ui/SeatMeter';
 import { Button } from '../components/ui/Button';
 import { EmptyState, ErrorState, FormError, Skeleton } from '../components/ui/feedback';
 import { Modal } from '../components/ui/Modal';
@@ -16,6 +18,31 @@ import { hasStarted } from '../lib/eventStatus';
 import { capitalize, formatDateTime, formatPrice } from '../lib/format';
 
 type Dialog = { type: 'create' } | { type: 'edit' | 'seats' | 'delete'; event: EventItem } | null;
+
+function StatStrip({ events }: { events: EventItem[] }) {
+  const upcoming = events.filter((e) => !hasStarted(e)).length;
+  const capacity = events.reduce((sum, e) => sum + e.seatsTotal, 0);
+  const booked = events.reduce((sum, e) => sum + (e.seatsTotal - e.seatsAvailable), 0);
+  const stats = [
+    { label: 'Events', value: String(events.length) },
+    { label: 'Upcoming', value: String(upcoming) },
+    { label: 'Seats booked', value: booked.toLocaleString() },
+    { label: 'Sold', value: capacity === 0 ? '0%' : `${Math.round((booked / capacity) * 100)}%` },
+  ];
+  return (
+    <dl className="grid grid-cols-2 divide-line overflow-hidden rounded-lg border border-line bg-surface shadow-card sm:grid-cols-4 sm:divide-x">
+      {stats.map((stat) => (
+        <div
+          key={stat.label}
+          className="border-b border-line px-5 py-4 last:border-b-0 sm:border-b-0"
+        >
+          <dt className="text-xs text-ink-muted">{stat.label}</dt>
+          <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{stat.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 export function AdminPage() {
   useDocumentTitle('Manage events');
@@ -38,34 +65,27 @@ export function AdminPage() {
     });
 
   const actions = (event: EventItem) => (
-    <div className="flex items-center gap-1">
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-label={`Edit ${event.name}`}
-        onClick={() => setDialog({ type: 'edit', event })}
-      >
-        <Pencil className="size-4" aria-hidden />
-        <span className="lg:sr-only">Edit</span>
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-label={`Add seats to ${event.name}`}
-        onClick={() => setDialog({ type: 'seats', event })}
-      >
-        <UserPlus className="size-4" aria-hidden />
-        <span className="lg:sr-only">Seats</span>
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        aria-label={`Delete ${event.name}`}
-        onClick={() => setDialog({ type: 'delete', event })}
-      >
-        <Trash2 className="size-4 text-ember-dark" aria-hidden />
-        <span className="lg:sr-only">Delete</span>
-      </Button>
+    <div className="flex items-center gap-0.5">
+      {(
+        [
+          ['edit', 'Edit', Pencil, `Edit ${event.name}`],
+          ['seats', 'Add seats', UserPlus, `Add seats to ${event.name}`],
+          ['delete', 'Delete', Trash2, `Delete ${event.name}`],
+        ] as const
+      ).map(([type, title, Icon, label]) => (
+        <button
+          key={type}
+          type="button"
+          title={title}
+          aria-label={label}
+          onClick={() => setDialog({ type, event })}
+          className={`grid size-8 place-items-center rounded-md transition-colors hover:bg-sunken ${
+            type === 'delete' ? 'text-ember-dark' : 'text-ink-soft hover:text-ink'
+          }`}
+        >
+          <Icon className="size-4" aria-hidden />
+        </button>
+      ))}
     </div>
   );
 
@@ -73,14 +93,18 @@ export function AdminPage() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-medium tracking-wide text-ember uppercase">Admin</p>
-          <h1 className="mt-1 text-3xl sm:text-4xl">Manage events</h1>
+          <h1 className="text-3xl sm:text-4xl">Manage events</h1>
+          <p className="mt-2 text-ink-soft">
+            Create events, adjust capacity and keep listings accurate.
+          </p>
         </div>
         <Button variant="accent" onClick={() => setDialog({ type: 'create' })}>
           <Plus className="size-4" aria-hidden />
           New event
         </Button>
       </header>
+
+      {events && events.length > 0 && <StatStrip events={events} />}
 
       {isPending ? (
         <div className="space-y-2" aria-busy="true" aria-label="Loading events">
@@ -102,9 +126,9 @@ export function AdminPage() {
         />
       ) : (
         <>
-          <div className="hidden overflow-hidden rounded-md border border-line bg-surface lg:block">
+          <div className="hidden overflow-hidden rounded-lg border border-line bg-surface shadow-card lg:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-line bg-sunken text-xs tracking-wide text-ink-muted uppercase">
+              <thead className="border-b border-line bg-sunken/60 text-xs tracking-wide text-ink-muted uppercase">
                 <tr>
                   <th className="px-4 py-3 font-medium">Event</th>
                   <th className="px-4 py-3 font-medium">Starts</th>
@@ -115,12 +139,19 @@ export function AdminPage() {
               </thead>
               <tbody className="divide-y divide-line">
                 {events.map((event) => (
-                  <tr key={event.id}>
+                  <tr key={event.id} className="transition-colors hover:bg-paper">
                     <td className="px-4 py-3">
-                      <p className="font-medium">{event.name}</p>
-                      <p className="text-xs text-ink-muted">
-                        {event.code} · {capitalize(event.category)} · {event.venue}
-                      </p>
+                      <div className="flex items-center gap-3">
+                        <div className="size-10 shrink-0 overflow-hidden rounded-md">
+                          <EventCover category={event.category} seed={event.code} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate font-medium">{event.name}</p>
+                          <p className="truncate text-xs text-ink-muted">
+                            {event.code} · {capitalize(event.category)} · {event.venue}
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {formatDateTime(event.startsAt)}
@@ -146,9 +177,15 @@ export function AdminPage() {
 
           <ul className="space-y-3 lg:hidden">
             {events.map((event) => (
-              <li key={event.id} className="rounded-md border border-line bg-surface p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
+              <li
+                key={event.id}
+                className="rounded-lg border border-line bg-surface p-4 shadow-card"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="size-12 shrink-0 overflow-hidden rounded-md">
+                    <EventCover category={event.category} seed={event.code} />
+                  </div>
+                  <div className="min-w-0 flex-1">
                     <p className="font-medium">{event.name}</p>
                     <p className="text-xs text-ink-muted">
                       {event.code} · {capitalize(event.category)}
