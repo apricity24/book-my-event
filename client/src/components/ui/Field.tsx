@@ -7,7 +7,7 @@ import {
 } from 'react';
 
 const control =
-  'w-full rounded-md border bg-surface px-3 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-ink focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ink/10 disabled:bg-sunken disabled:text-ink-muted';
+  'w-full rounded-md border bg-surface px-3 text-sm text-ink shadow-card placeholder:text-ink-muted transition-colors hover:border-ink-muted focus:border-ink focus:ring-[3px] focus:ring-ink/10 focus:outline-none focus-visible:outline-none disabled:bg-sunken disabled:text-ink-muted';
 
 interface FieldShellProps {
   label: string;
@@ -21,7 +21,7 @@ function FieldShell({ label, error, hint, children }: FieldShellProps) {
   const messageId = `${id}-msg`;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-ink">
+      <label htmlFor={id} className="block text-[13px] font-medium text-ink">
         {label}
       </label>
       {children({

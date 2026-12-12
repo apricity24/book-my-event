@@ -5,18 +5,20 @@ type Variant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-ink text-paper hover:bg-ink-soft border border-ink',
-  accent: 'bg-ember text-white hover:bg-ember-dark border border-ember hover:border-ember-dark',
-  secondary: 'bg-surface text-ink border border-line-strong hover:border-ink hover:bg-sunken',
+  primary: 'bg-ink text-paper border border-ink hover:bg-ink-soft shadow-card',
+  accent:
+    'bg-ember text-white border border-ember hover:bg-ember-dark hover:border-ember-dark shadow-card',
+  secondary:
+    'bg-surface text-ink border border-line-strong shadow-card hover:border-ink hover:bg-surface',
   ghost: 'bg-transparent text-ink-soft border border-transparent hover:bg-sunken hover:text-ink',
   danger:
-    'bg-surface text-ember-dark border border-line-strong hover:border-ember hover:bg-ember-tint',
+    'bg-surface text-ember-dark border border-line-strong shadow-card hover:border-ember hover:bg-ember-tint',
 };
 
 const sizes: Record<Size, string> = {
-  sm: 'h-8 px-3 text-sm gap-1.5',
+  sm: 'h-8 px-3 text-[13px] gap-1.5',
   md: 'h-10 px-4 text-sm gap-2',
-  lg: 'h-12 px-6 text-base gap-2',
+  lg: 'h-12 px-6 text-[15px] gap-2',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

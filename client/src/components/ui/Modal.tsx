@@ -38,10 +38,10 @@ export function Modal({ title, onClose, children, width = 'md' }: ModalProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`modal-in relative flex max-h-[92vh] w-full flex-col rounded-t-md bg-surface shadow-xl focus:outline-none sm:rounded-md ${widths[width]}`}
+        className={`modal-in relative flex max-h-[92vh] w-full flex-col rounded-t-xl bg-surface shadow-pop focus:outline-none sm:rounded-xl ${widths[width]}`}
       >
-        <header className="flex items-center justify-between border-b border-line px-5 py-4">
-          <h2 id={titleId} className="text-lg">
+        <header className="flex items-center justify-between px-6 pt-5 pb-1">
+          <h2 id={titleId} className="text-lg font-semibold">
             {title}
           </h2>
           <button
@@ -53,7 +53,7 @@ export function Modal({ title, onClose, children, width = 'md' }: ModalProps) {
             <X className="size-5" />
           </button>
         </header>
-        <div className="overflow-y-auto p-5">{children}</div>
+        <div className="overflow-y-auto px-6 pt-4 pb-6">{children}</div>
       </div>
     </div>
   );
