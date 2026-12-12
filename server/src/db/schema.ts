@@ -8,6 +8,8 @@ export const EVENT_CATEGORIES = [
   'workshop',
 ] as const;
 
+export type Category = (typeof EVENT_CATEGORIES)[number];
+
 const categoryList = EVENT_CATEGORIES.map((c) => `'${c}'`).join(', ');
 
 export const schema = `
