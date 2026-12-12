@@ -2,10 +2,18 @@ import { Clock, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { EventItem } from '../../api/types';
+import { SeatMeter } from '../../components/ui/SeatMeter';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { getAvailability } from '../../lib/eventStatus';
-import { capitalize, formatPrice, formatTimeRange, getDateParts } from '../../lib/format';
+import { CATEGORY_ICONS } from '../../lib/category';
+import {
+  capitalize,
+  formatPrice,
+  formatTimeRange,
+  getDateParts,
+  relativeDay,
+} from '../../lib/format';
 import { BookTicketsModal } from './BookTicketsModal';
 
 const availabilityTone = {
@@ -19,6 +27,8 @@ export function EventCard({ event, now }: { event: EventItem; now?: Date }) {
   const [booking, setBooking] = useState(false);
   const availability = getAvailability(event, now);
   const date = getDateParts(event.startsAt);
+  const soon = availability.state === 'started' ? null : relativeDay(event.startsAt, now);
+  const CategoryIcon = CATEGORY_ICONS[event.category];
 
   return (
     <article className="group relative flex overflow-hidden rounded-md border border-line bg-surface transition-colors hover:border-line-strong">
@@ -35,7 +45,8 @@ export function EventCard({ event, now }: { event: EventItem; now?: Date }) {
 
       <div className="flex min-w-0 flex-1 flex-col p-4">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="text-xs font-medium tracking-wide text-ink-muted uppercase">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide text-ink-muted uppercase">
+            <CategoryIcon className="size-3.5" aria-hidden />
             {capitalize(event.category)}
           </span>
           <Badge tone={availabilityTone[availability.state]}>{availability.label}</Badge>
@@ -58,10 +69,14 @@ export function EventCard({ event, now }: { event: EventItem; now?: Date }) {
           <li className="flex items-center gap-2">
             <Clock className="size-3.5 shrink-0 text-ink-muted" aria-hidden />
             {formatTimeRange(event.startsAt)}
+            {soon && <span className="font-medium text-ember">· {soon}</span>}
           </li>
         </ul>
 
-        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+        <div className="mt-auto pt-4">
+          <SeatMeter total={event.seatsTotal} available={event.seatsAvailable} />
+        </div>
+        <div className="flex items-end justify-between gap-3 pt-3">
           <div>
             <p className="text-xs text-ink-muted">{event.price === 0 ? 'Entry' : 'From'}</p>
             <p className="font-display text-xl leading-none font-semibold">

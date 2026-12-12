@@ -59,3 +59,19 @@ export function toDateTimeLocal(iso: string): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
+
+const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+/** "Today", "Tomorrow" or "In N days" for events within two weeks; otherwise null. */
+export function relativeDay(iso: string, now: Date = new Date()): string | null {
+  const days = Math.round(
+    (startOfDay(new Date(iso)).getTime() - startOfDay(now).getTime()) / 86_400_000,
+  );
+  if (days < 0 || days > 14) return null;
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  return `In ${days} days`;
+}
+
+export const monthLabel = (iso: string): string =>
+  new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(new Date(iso));

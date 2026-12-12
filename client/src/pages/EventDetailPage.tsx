@@ -9,6 +9,9 @@ import { useEvent } from '../features/events/hooks';
 import { useBookTickets } from '../features/bookings/hooks';
 import { errorMessage } from '../lib/errors';
 import { getAvailability } from '../lib/eventStatus';
+import { CATEGORY_ICONS } from '../lib/category';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
+import { SeatMeter } from '../components/ui/SeatMeter';
 import { capitalize, formatLongDate, formatPrice, formatTimeRange, pluralize } from '../lib/format';
 
 export function EventDetailPage() {
@@ -16,6 +19,7 @@ export function EventDetailPage() {
   const { data: event, isPending, isError, error, refetch } = useEvent(id);
   const toast = useToast();
   const booking = useBookTickets(id);
+  useDocumentTitle(event?.name ?? 'Event');
 
   if (isPending) {
     return (
@@ -44,6 +48,7 @@ export function EventDetailPage() {
 
   const availability = getAvailability(event);
   const sold = event.seatsTotal - event.seatsAvailable;
+  const CategoryIcon = CATEGORY_ICONS[event.category];
 
   return (
     <div className="space-y-6">
@@ -58,7 +63,8 @@ export function EventDetailPage() {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
         <article>
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="text-sm font-medium tracking-wide text-ember uppercase">
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium tracking-wide text-ember uppercase">
+              <CategoryIcon className="size-4" aria-hidden />
               {capitalize(event.category)}
             </span>
             <Badge
@@ -104,6 +110,9 @@ export function EventDetailPage() {
               {event.price === 0 ? 'Entry' : 'Price per ticket'}
             </p>
             <p className="font-display text-3xl font-semibold">{formatPrice(event.price)}</p>
+            <div className="mt-3">
+              <SeatMeter total={event.seatsTotal} available={event.seatsAvailable} />
+            </div>
             <p className="mt-1 text-xs text-ink-muted">
               {pluralize(sold, 'ticket')} booked of {event.seatsTotal}
             </p>
