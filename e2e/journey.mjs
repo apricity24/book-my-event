@@ -2,9 +2,10 @@
 // Prerequisites: API on :4000 and Vite on :5173 with a freshly seeded database,
 // `npm i --no-save playwright-core`, and Google Chrome installed (path below).
 // Usage: node e2e/journey.mjs
+// Optional env: BASE_URL (default http://127.0.0.1:5173), SHOT_DIR (default docs/screenshots)
 import { chromium } from 'playwright-core';
-const OUT = new URL('../docs/screenshots', import.meta.url).pathname;
-const BASE = 'http://127.0.0.1:5173';
+const OUT = process.env.SHOT_DIR ?? new URL('../docs/screenshots', import.meta.url).pathname;
+const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:5173';
 const results = [];
 const check = (name, ok) => {
   results.push([name, ok]);
