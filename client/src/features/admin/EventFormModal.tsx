@@ -53,6 +53,13 @@ export function validateEventForm(form: FormState, isNew: boolean): Errors {
   return errors;
 }
 
+/** Maps API validation failures onto the form fields they belong to. */
+function serverFieldErrors(error: unknown): Errors {
+  if (error instanceof ApiError && error.code === 'EVENT_CODE_TAKEN')
+    return { code: error.message };
+  return fieldErrors(error) as Errors;
+}
+
 export function EventFormModal({ event, onClose }: { event?: EventItem; onClose: () => void }) {
   const isNew = !event;
   const toast = useToast();
@@ -63,9 +70,12 @@ export function EventFormModal({ event, onClose }: { event?: EventItem; onClose:
   const [form, setForm] = useState(() => initialState(event));
   const [errors, setErrors] = useState<Errors>({});
 
+  const serverErrors = serverFieldErrors(mutation.error);
+  const fieldError = (key: keyof FormState) => errors[key] ?? serverErrors[key];
+
   const bind = (key: keyof FormState) => ({
     value: form[key],
-    error: errors[key],
+    error: fieldError(key),
     onChange: (e: { target: { value: string } }) =>
       setForm((f) => ({ ...f, [key]: e.target.value })),
   });
@@ -74,6 +84,7 @@ export function EventFormModal({ event, onClose }: { event?: EventItem; onClose:
     e.preventDefault();
     const found = validateEventForm(form, isNew);
     setErrors(found);
+    mutation.reset();
     if (Object.keys(found).length > 0) return;
 
     const details = {
@@ -85,33 +96,21 @@ export function EventFormModal({ event, onClose }: { event?: EventItem; onClose:
       startsAt: new Date(form.startsAt).toISOString(),
       price: Number(form.price),
     };
-    const onError = (error: unknown) => {
-      if (error instanceof ApiError && error.code === 'EVENT_CODE_TAKEN') {
-        setErrors({ code: error.message });
-      } else {
-        setErrors(fieldErrors(error) as Errors);
-      }
-    };
     const onSuccess = () => {
       toast.success(isNew ? `Created ${details.name}.` : `Saved changes to ${details.name}.`);
       onClose();
     };
 
-    if (isNew) create.mutate({ ...details, seats: Number(form.seats) }, { onSuccess, onError });
-    else update.mutate(details, { onSuccess, onError });
+    if (isNew) create.mutate({ ...details, seats: Number(form.seats) }, { onSuccess });
+    else update.mutate(details, { onSuccess });
   };
 
-  const hasFieldErrors = Object.keys(errors).length > 0;
+  const showFormError = mutation.error && Object.keys(serverErrors).length === 0;
 
   return (
     <Modal title={isNew ? 'New event' : 'Edit event'} onClose={onClose} width="lg">
       <form onSubmit={submit} noValidate className="space-y-4">
-        {mutation.error && !hasFieldErrors && <FormError message={errorMessage(mutation.error)} />}
-        {mutation.error &&
-          hasFieldErrors &&
-          Object.keys(fieldErrors(mutation.error)).length === 0 && (
-            <FormError message={errorMessage(mutation.error)} />
-          )}
+        {showFormError && <FormError message={errorMessage(mutation.error)} />}
         <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
           <TextField label="Event code" {...bind('code')} />
           <TextField label="Name" {...bind('name')} />

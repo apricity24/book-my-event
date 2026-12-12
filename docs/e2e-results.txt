@@ -1,0 +1,31 @@
+PASS unauthenticated visit redirects to /login
+PASS login shows validation errors
+PASS bad credentials show server error
+PASS register validates password length
+PASS registration signs the user in
+PASS no admin nav for regular user
+PASS 9 demo events listed
+PASS search "jazz" narrows to 1 event
+PASS category filter shows 2 conferences
+PASS price filter narrows conferences to 1
+PASS empty state shown for no results
+PASS modal total = 2 x $35
+PASS booking confirmed with toast
+PASS availability dropped 120 -> 118
+PASS detail-page booking works
+PASS two upcoming bookings listed
+PASS cancelled booking moves to history
+PASS seats restored after cancellation (120)
+PASS regular user is bounced from /admin
+PASS no horizontal overflow on mobile
+PASS create form validates
+PASS duplicate code rejected with clear error
+PASS admin created an event
+PASS sold-out Book button disabled
+PASS admin edited an event
+PASS admin added seats
+PASS admin deleted an event with no bookings
+PASS delete blocked for event with booking history
+PASS no browser console errors
+
+29/29 checks passed
